@@ -3,6 +3,7 @@ using VRCFaceTracking.Core.Library;
 using VRCFaceTracking.Core.Params.Data;
 using VRCFaceTracking.Core.Params.DataTypes;
 using VRCFaceTracking.Core.Params.Expressions.Legacy.Eye;
+using VRCFaceTracking.Core.Services;
 using VRCFaceTracking.Core.Types;
 
 namespace VRCFaceTracking.Core.Params.Expressions;
@@ -301,9 +302,11 @@ public static class UnifiedExpressionsParameters
 
         #endregion
 
-        new ConditionalBoolParameter(exp => (UnifiedLibManager.EyeStatus == ModuleState.Active, UnifiedLibManager.EyeStatus != ModuleState.Uninitialized), "EyeTrackingActive"),
-        new ConditionalBoolParameter(exp => (UnifiedLibManager.ExpressionStatus == ModuleState.Active, UnifiedLibManager.ExpressionStatus != ModuleState.Uninitialized), "ExpressionTrackingActive"),
-        new ConditionalBoolParameter(exp => (UnifiedLibManager.ExpressionStatus == ModuleState.Active, UnifiedLibManager.ExpressionStatus != ModuleState.Uninitialized), "LipTrackingActive")
+        // Upstream: on while the slot's module is active, sent once a module was loaded.
+        // Test mode turns them on for the slots it owns, even with no module running.
+        new ConditionalBoolParameter(exp => TestMode.TrackingActive(eyes: true, UnifiedLibManager.EyeStatus), "EyeTrackingActive"),
+        new ConditionalBoolParameter(exp => TestMode.TrackingActive(eyes: false, UnifiedLibManager.ExpressionStatus), "ExpressionTrackingActive"),
+        new ConditionalBoolParameter(exp => TestMode.TrackingActive(eyes: false, UnifiedLibManager.ExpressionStatus), "LipTrackingActive")
 
     };
 

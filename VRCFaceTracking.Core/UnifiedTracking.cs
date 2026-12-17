@@ -74,6 +74,10 @@ namespace VRCFaceTracking
         /// </remarks>
         public static Task UpdateData(CancellationToken ct)
         {
+            // Test mode's simulated trackers write their slots here, like a module frame
+            // would, so everything downstream treats them as real tracking.
+            Core.Services.TestMode.Tick(Data);
+
             var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             var mutated = Mutator.MutateData(Data);
             var t1 = System.Diagnostics.Stopwatch.GetTimestamp();

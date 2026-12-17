@@ -704,6 +704,80 @@ there). Not checked against a real VRChat:
   doesn't, that avatar is read from the old port and fails, as it could before this change,
   until the next avatar change.
 
+## 12. Test mode
+
+`VRCFaceTracking.Core/Services/TestMode/` (`TestMode`, `SimulatedTrackers`, `TestFace`,
+`TestFacePresets`), `VRCFaceTracking/Views/TestModePage.xaml`,
+`VRCFaceTracking/Controls/AnalogStick.xaml`
+
+A sidebar page for trying an avatar on the desktop, with no tracker on your face. It has 19
+fixed faces, a strength slider, and two on-screen analog sticks:
+
+- **Eye stick:** gaze up to 45° each way.
+- **Mouth stick:** up is a smile, down is a frown, and left/right move the mouth.
+
+It also has a pupil slider, auto blink, and a cycle that steps through the faces every 2.5 s.
+Off at every start. While it runs, every other page shows a banner with a Stop button.
+
+**It simulates trackers, not just a face.** The page asks for one face, the ground truth. A
+simulated tracker then turns it into what that hardware's module would send. The mappings are
+ported from each module's own source (Virtual Desktop, SRanipal, DreamAir518, Baballonia).
+What each sensor would make of the face is modelled:
+
+| Slot | Tracker | What its module does to the face |
+| --- | --- | --- |
+| eyes | Quest Pro (VD `TrackingModule`) | openness = 1 − (closed + cheek raiser × lid tightener); gaze in radians; pupil a constant 5 mm on a 0..10 range; one lowerer drives brow pinch and down |
+| eyes | Vive Pro Eye (SRanipal) | brows up are eye wide and brows down are eye squeeze (no brow tracking); squint is eye squeeze, the SDK's "closed tightly", modelled as squint × (1 − openness) so an open-eyed squint barely shows; a normalised gaze vector; a live pupil |
+| eyes | Dream Air (DreamAir518 `EyeMixer`, variation A) | SRanibro lids, copied straight (the 0.1 blink gate is for camera lids only); tan(angle) gaze; a live pupil; one signed brow per eye (inner = outer, up and down exclusive) |
+| eyes | Babble eyes (Baballonia `BabbleVRC`) | gaze −1..1 over the calibrated range; brows down and pinch always 0 (`BabbleOSC` never fills the eye's "lower"); no squint, brow raise or pupil |
+| face | Quest Pro | slant = corner puller; upper up = deepen = raiser − nose wrinkle; mouth left/right moves both lips; tongue out and tip only |
+| face | Vive Facial Tracker (SRanipal lip) | ape shape; overturns subtracted from upper up / lower down; all four funnels from the upper overturn; one pout; dimple and cheek squint emulated from the smile; both stretches from the right sad shape |
+| face | Babble (Baballonia) | one funnel and one pucker for all four quarters; the full tongue set; no slant, deepen, tightener or cheek squint |
+
+Each slot can also be "No tracker" (eyes open, face at rest) or "Your tracker": the real
+module keeps that slot, so you can check simulated eyes against your real mouth, or the other
+way round. The table at the bottom of the page shows what each tracker sends for the current
+face, with "-" for a value that tracker doesn't send.
+
+**Where it sits.** `TestMode.Tick` runs at the top of `UnifiedTracking.UpdateData` on the send
+loop, before the mutations. Everything downstream treats it as real tracking: Curves,
+Calibration, Tracking Compatibility, the legacy parameters and native face tracking.
+
+- **Module frames for a slot it owns are dropped.** `UnifiedLibManager.ApplyTrackingFrame`
+  skips that slot's copy. The head still follows the module.
+- **It saves the slot when it takes it** and puts it back when it lets go. After Stop, the
+  avatar holds your last real face until the module's next frame.
+- **Every simulated frame calls `TrackingFreshness.MarkFresh()`,** so native face tracking
+  doesn't take a fixed face for a stalled tracker (section 9). That covers a slot left on
+  "Your tracker" too: if that module stalls while test mode runs, native face tracking keeps
+  sending.
+- **Calibration applies, but doesn't learn,** from either slot while test mode runs, a slot
+  left on "Your tracker" included. Its maxima only ever grow, so a test grin would otherwise
+  move your saved calibration for good.
+- **The tracking switches follow test mode.** `EyeTrackingActive`, `ExpressionTrackingActive`
+  and `LipTrackingActive` go through `TestMode.TrackingActive`. Upstream sends them only once a
+  real module was loaded, so at a desk with no module a parameter avatar never got them. Now a
+  slot test mode owns is on ("No tracker" is off), even with no module running. Once test mode
+  has driven a slot, the switch keeps being sent, so Stop sends "off" instead of leaving it on.
+  Native face tracking avatars don't get these switches at all.
+- **Tracking Compatibility's dialect follows the simulated eye tracker.**
+  `TrackingCompatibility.EyeOwnerResolver` returns the simulated module's name: QP gives
+  questpro, Vive gives vive, Dream Air and Babble give dreamair. Curve profiles still follow
+  the real detected source, on purpose.
+
+The faces ease in over about 60 ms (gaze 30 ms), so a cycle or a face click doesn't snap.
+
+`tools/test-mode-check` checks each tracker against its module, the ranges over every face ×
+tracker × stick extreme, and the pipeline gating, offline (README there). Not checked against
+the real hardware side by side. The table's numbers are what the mapping code gives, not a
+recording.
+
+Upstream quirk found while doing this: the host's face-slot copy (`ReplyUpdatePacket`) starts
+at `BrowOuterUpLeft`, the last shape of the eye slot. So a face module overwrites the eye
+module's left outer brow on every frame. With separate eye and face modules (Dream Air eyes +
+Babble face), that brow can flicker between the two. Test mode treats that brow as the eye
+slot's. The host itself is unchanged.
+
 ---
 
 ## Building

@@ -103,6 +103,15 @@
                         <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xEBE8;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <!-- Test mode: simulated trackers for desktop avatar tests. The icon turns cyan
+                     while test mode runs (ShellPage.UpdateTestModeBanner). -->
+                <NavigationViewItem Content="Test Mode"
+                                    ToolTipService.ToolTip="Fixed faces and two sticks, sent as a simulated Quest Pro, Vive, Dream Air or Babble would, for testing avatars on desktop"
+                                    helpers:NavigationHelper.NavigateTo="VRCFaceTracking.ViewModels.TestModeViewModel">
+                    <NavigationViewItem.Icon>
+                        <FontIcon x:Name="TestModeNavIcon" FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE7FC;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem Content="VRChat Output"
                                     ToolTipService.ToolTip="Ground truth: every OSC message actually sent to VRChat, recorded at the wire"
                                     helpers:NavigationHelper.NavigateTo="VRCFaceTracking.ViewModels.VrcOutputViewModel">
@@ -155,6 +164,7 @@
             <Grid Margin="{StaticResource NavigationViewPageContentMargin}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <!-- Update banner (518 fork): shows above every page, so a new release is
@@ -187,7 +197,23 @@
                         </StackPanel>
                     </InfoBar.Content>
                 </InfoBar>
-                <Frame Grid.Row="1" x:Name="NavigationFrame" />
+                <!-- Test mode banner: on every page but Test Mode itself while simulated
+                     trackers drive the avatar, so it can't be left on by accident. -->
+                <InfoBar x:Name="TestModeBanner"
+                         Grid.Row="1"
+                         Margin="0,0,0,12"
+                         IsOpen="False"
+                         IsClosable="False"
+                         Severity="Warning"
+                         Title="Test mode is on">
+                    <InfoBar.Content>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+                            <Button Content="Stop test mode" Click="StopTestMode_Click"/>
+                            <Button Content="Go to Test Mode" Click="GoToTestMode_Click"/>
+                        </StackPanel>
+                    </InfoBar.Content>
+                </InfoBar>
+                <Frame Grid.Row="2" x:Name="NavigationFrame" />
             </Grid>
         </NavigationView>
     </Grid>

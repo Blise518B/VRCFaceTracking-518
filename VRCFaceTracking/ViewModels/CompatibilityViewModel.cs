@@ -3,6 +3,7 @@ using Microsoft.UI.Dispatching;
 using VRCFaceTracking.Core.Contracts.Services;
 using VRCFaceTracking.Core.Params.Data;
 using VRCFaceTracking.Core.Params.Data.Mutation;
+using VRCFaceTracking.Core.Services;
 
 namespace VRCFaceTracking.ViewModels;
 
@@ -76,8 +77,12 @@ public partial class CompatibilityViewModel : ObservableRecipient
         MutationFound = _mutation is not null;
         MutatorMasterOff = !_mutator.Enabled;
 
-        var eyeOwner = _libManager.LoadedModulesMetadata.FirstOrDefault(m => m.UsingEye)?.Name;
-        var exprOwner = _libManager.LoadedModulesMetadata.FirstOrDefault(m => m.UsingExpression)?.Name;
+        var eyeOwner = TestMode.OwnsEyeSlot
+            ? TestMode.SimulatedEyeModuleName ?? "test mode, no tracker"
+            : _libManager.LoadedModulesMetadata.FirstOrDefault(m => m.UsingEye)?.Name;
+        var exprOwner = TestMode.OwnsFaceSlot
+            ? (SimulatedTrackers.Info(TestMode.FaceTracker).ModuleName is { Length: > 0 } faceName ? faceName : "test mode, no tracker")
+            : _libManager.LoadedModulesMetadata.FirstOrDefault(m => m.UsingExpression)?.Name;
         SourceLine = $"Detected hardware:  eyes = {eyeOwner ?? "none"} ({TrackingCompatibility.DialectOf(eyeOwner)})   |   " +
                      $"face = {exprOwner ?? "none"} ({TrackingCompatibility.DialectOf(exprOwner)})";
 

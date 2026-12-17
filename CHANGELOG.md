@@ -29,6 +29,21 @@ The two file names never change: the README's download button points at
 
 ## [Unreleased]
 
+### Added
+- **Test mode: try an avatar's face tracking on the desktop.** A new Test Mode page in the
+  sidebar has 19 fixed faces and two analog sticks: one for the eyes, one for the mouth (up a
+  smile, down a frown, left and right). It also has a strength slider, a pupil slider, auto
+  blink and a face cycle. It simulates the tracker as well as the face: pick Quest Pro, Vive
+  Pro Eye, Dream Air or Babble for the eyes, and Quest Pro, Vive Facial Tracker or Babble for
+  the face. Each turns the face into what its real module would send, with the module's own
+  mapping, so you get a good idea of how your avatar looks on hardware you don't have. Either
+  slot can stay on your real tracker instead. A table shows what each tracker sends for the
+  face on screen. No headset or tracker module has to run: test mode also turns on the
+  avatar's `EyeTrackingActive`, `ExpressionTrackingActive` and `LipTrackingActive` switches for
+  the parts it drives, and turns them off again when it stops. Test mode is off at every start
+  and never changes your saved calibration. While it runs, every other page shows a banner
+  with a Stop button.
+
 ## [1.4.0] - 2026-11-27
 Based on upstream VRCFaceTracking 5.4.5. From this version on, the app tells you what changed
 after an update.

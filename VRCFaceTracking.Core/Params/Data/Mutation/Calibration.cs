@@ -153,12 +153,19 @@ public class Calibration : TrackingMutation
 
     public override void MutateData(ref UnifiedTrackingData data)
     {
+        // A test face isn't the user's face: learning from it would move their saved
+        // calibration (its maxima only ever grow), so it's applied but not learned from.
+        var learn = !Services.TestMode.Active;
+
         for (var i = 0; i < (int)UnifiedExpressions.Max; i++)
         {
-            calData.Shapes[i].UpdateCalibration(currentValue: data.Shapes[i].Weight, 
-                                                continuous: continuousCalibration,
-                                                logger: Logger, 
-                                                dT: 100f/1000f);
+            if (learn)
+            {
+                calData.Shapes[i].UpdateCalibration(currentValue: data.Shapes[i].Weight,
+                                                    continuous: continuousCalibration,
+                                                    logger: Logger,
+                                                    dT: 100f/1000f);
+            }
 
             data.Shapes[i].Weight = calData.Shapes[i].CalculateParameter(data.Shapes[i].Weight, calibrationBlend);
         }

@@ -410,6 +410,14 @@ public partial class TrackingDebugViewModel : ObservableRecipient
 
     private string ResolveSource(DebugRow row, string? eyeOwner, string? exprOwner)
     {
+        // Test mode's simulated trackers, while they own the slot
+        if (row.IsEyeRange ? TestMode.OwnsEyeSlot : TestMode.OwnsFaceSlot)
+        {
+            return row.IsEyeRange
+                ? $"Test mode: {SimulatedTrackers.Info(TestMode.EyeTracker).Title}"
+                : $"Test mode: {SimulatedTrackers.Info(TestMode.FaceTracker).Title}";
+        }
+
         // The eye slot's fine-grained split (Tobii vs ETVR vs Babble) only the
         // DreamAir518 module knows; it publishes it via DreamAirRouting.json.
         if (row.IsEyeRange)

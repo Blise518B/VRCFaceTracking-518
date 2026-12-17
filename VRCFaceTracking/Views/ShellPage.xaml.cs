@@ -44,6 +44,44 @@ public sealed partial class ShellPage : Page
 
     private void UpdateBanner_CloseButtonClick(InfoBar sender, object args) => Updates.DismissBanner();
 
+    private void StopTestMode_Click(object sender, RoutedEventArgs e) => TestMode.Stop();
+
+    private void GoToTestMode_Click(object sender, RoutedEventArgs e) =>
+        ViewModel.NavigationService.NavigateTo(typeof(TestModeViewModel).FullName!);
+
+    /// <summary>
+    /// The test mode banner (every page but Test Mode itself) and the sidebar icon, cyan while
+    /// simulated trackers drive the avatar.
+    /// </summary>
+    private void UpdateTestModeBanner()
+    {
+        var active = TestMode.Active;
+        TestModeBanner.IsOpen = active && NavigationFrame.Content is not TestModePage;
+        if (active)
+        {
+            var eyes = TestMode.EyeTracker == SimEyeTracker.Real ? "your own eye tracker" : SimulatedTrackers.Info(TestMode.EyeTracker).Title;
+            var face = TestMode.FaceTracker == SimFaceTracker.Real ? "your own face tracker" : SimulatedTrackers.Info(TestMode.FaceTracker).Title;
+            TestModeBanner.Message = $"Eyes: {eyes}. Face: {face}. Your real trackers don't move what is simulated.";
+            TestModeNavIcon.Foreground = (Brush)Application.Current.Resources["Cat518Cyan"];
+        }
+        else
+        {
+            TestModeNavIcon.ClearValue(FontIcon.ForegroundProperty);
+        }
+    }
+
+    private void OnTestModeChanged()
+    {
+        if (DispatcherQueue.HasThreadAccess)
+        {
+            UpdateTestModeBanner();
+        }
+        else
+        {
+            DispatcherQueue.TryEnqueue(UpdateTestModeBanner);
+        }
+    }
+
     public ShellPage(ShellViewModel viewModel)
     {
         ViewModel = viewModel;
@@ -60,6 +98,9 @@ public sealed partial class ShellPage : Page
         App.MainWindow.SetTitleBar(AppTitleBar);
         App.MainWindow.Activated += MainWindow_Activated;
         AppTitleBarText.Text = "AppDisplayName".GetLocalized();
+
+        TestMode.Changed += OnTestModeChanged;
+        ViewModel.NavigationService.Navigated += (_, _) => UpdateTestModeBanner();
     }
 
     private void OnLoaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)

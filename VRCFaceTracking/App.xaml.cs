@@ -179,6 +179,9 @@ public partial class App : Application
             services.AddTransient<VrcOutputPage>();
             services.AddSingleton<CompatibilityViewModel>();
             services.AddTransient<CompatibilityPage>();
+            // Singleton: the chosen trackers, face and sticks survive navigating away
+            services.AddSingleton<TestModeViewModel>();
+            services.AddTransient<TestModePage>();
             services.AddTransient<SourcesViewModel>();
             services.AddTransient<SourcesPage>();
             services.AddTransient<OutputViewModel>();
@@ -317,6 +320,12 @@ public partial class App : Application
         // Pro). Same static-wiring pattern as the curve profiles below.
         TrackingCompatibility.EyeOwnerResolver = () =>
         {
+            // In test mode the simulated eye tracker is the eye owner, dialect and all
+            if (TestMode.OwnsEyeSlot)
+            {
+                return TestMode.SimulatedEyeModuleName;
+            }
+
             try
             {
                 return GetService<ILibManager>().LoadedModulesMetadata
@@ -353,6 +362,7 @@ public partial class App : Application
         // Give the pipeline performance watch a logger so stall warnings (with their
         // stage breakdown) land in latest.log instead of vanishing.
         PipelineWatch.Logger = GetService<ILoggerFactory>().CreateLogger("PipelineWatch");
+        TestMode.Logger = GetService<ILoggerFactory>().CreateLogger("TestMode");
 
         // Same for the window: every UI-thread freeze (a page switch that hangs) is logged
         // with its length and its cause - busy, GC, or starved of CPU at low priority.

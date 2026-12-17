@@ -1121,8 +1121,9 @@ public class UnifiedLibManager : ILibManager
     /// </summary>
     public static void ApplyTrackingFrame(ModuleRuntimeInfo module, ReplyUpdatePacket packet)
     {
-        var eye = module.ModuleInformation.UsingEye;
-        var expression = module.ModuleInformation.UsingExpression;
+        // A slot test mode simulates isn't the module's while it runs (TestMode.Tick writes it)
+        var eye = module.ModuleInformation.UsingEye && !TestMode.OwnsEyeSlot;
+        var expression = module.ModuleInformation.UsingExpression && !TestMode.OwnsFaceSlot;
 
         if ( packet.TrackingChanged(ref module.LastTrackingFrame, eye, expression) )
         {

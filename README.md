@@ -28,6 +28,7 @@ An unofficial fork of [VRCFaceTracking](https://github.com/benaclejames/VRCFaceT
 **Setup and diagnosis**
 - **Sources page.** Works out which tracking sources are live (Virtual Desktop, Steam Link, ALVR, Quest Link, SRanipal, EyeTrackVR, Project Babble, Varjo, Pimax, Tobii) and starts only the matching modules, each decision with a readable reason. Switching headsets swaps modules by itself.
 - **Launch buttons.** Store a launch command per source and start BrokenEye, EyeTrackVR, Babble and friends from inside the app, or automatically.
+- **Test mode.** Try an avatar's face tracking at your desk, with fixed faces and two on-screen analog sticks (eyes, and smile/frown/mouth left and right). It simulates a Quest Pro, Vive Pro Eye, Vive Facial Tracker, Dream Air or Babble, each sending the face through its real module's mapping. No headset needed.
 - **Tracking Debug and VRChat Output pages.** Every expression live, before and after your mutations, and every OSC message actually sent to VRChat.
 - **VRChat native face tracking** (open beta): avatars uploaded with "Use All Tracking Keys" get the whole face in one message, with no synced parameters spent on it.
 - **Lite Console.** Switch the running session to a tiny console monitor and back. SteamVR can start it instead of the full app.

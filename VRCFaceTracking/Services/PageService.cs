@@ -27,6 +27,7 @@ public class PageService : IPageService
         Configure<UtilitiesViewModel, UtilitiesPage>();
         Configure<VrcOutputViewModel, VrcOutputPage>();
         Configure<CompatibilityViewModel, CompatibilityPage>();
+        Configure<TestModeViewModel, TestModePage>();
     }
 
     public Type GetPageType(string key)
