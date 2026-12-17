@@ -29,6 +29,9 @@ The two file names never change: the README's download button points at
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-17
+Based on upstream VRCFaceTracking 5.4.5.
+
 ### Added
 - **Test mode: try an avatar's face tracking on the desktop.** A new Test Mode page in the
   sidebar has 19 fixed faces and two analog sticks: one for the eyes, one for the mouth (up a

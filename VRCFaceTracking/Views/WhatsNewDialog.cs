@@ -78,6 +78,7 @@ public static class WhatsNewDialog
     {
         WhatsNew.TargetUpdates => true,
         WhatsNew.TargetDreamAirEyes => ShellPage.DreamAirEyesShown,
+        WhatsNew.TargetTestMode => true,
         _ => false,
     };
 
@@ -240,6 +241,9 @@ public static class WhatsNewDialog
                 break;
             case WhatsNew.TargetDreamAirEyes:
                 navigation.NavigateTo(typeof(DreamAirEyesViewModel).FullName!);
+                break;
+            case WhatsNew.TargetTestMode:
+                navigation.NavigateTo(typeof(TestModeViewModel).FullName!);
                 break;
         }
     }

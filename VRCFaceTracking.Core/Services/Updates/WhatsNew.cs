@@ -32,10 +32,25 @@ public static class WhatsNew
     /// <summary>The Dream Air Eyes page (only in the sidebar on a Pimax setup).</summary>
     public const string TargetDreamAirEyes = "dreamaireyes";
 
-    public static readonly IReadOnlyList<string> Targets = new[] { TargetUpdates, TargetDreamAirEyes };
+    /// <summary>The Test Mode page.</summary>
+    public const string TargetTestMode = "testmode";
+
+    public static readonly IReadOnlyList<string> Targets = new[] { TargetUpdates, TargetDreamAirEyes, TargetTestMode };
 
     public static readonly IReadOnlyList<WhatsNewRelease> Releases = new[]
     {
+        new WhatsNewRelease("1.5.0", new[]
+        {
+            new WhatsNewItem("Test mode: try your avatar at your desk",
+                "Pick a face, or steer the eyes and mouth with two on-screen sticks. No headset " +
+                "needed. It can stand in for a Quest Pro, Vive, Dream Air or Babble and sends the " +
+                "face the way that tracker's module would, so you get a good idea of how your " +
+                "avatar looks on hardware you don't have.",
+                TargetTestMode),
+            new WhatsNewItem("A steadier left eyebrow with two trackers",
+                "With one module for the eyes and another for the face, the face module no longer " +
+                "overwrites the left outer brow, so it stops flickering."),
+        }),
         new WhatsNewRelease("1.4.0", new[]
         {
             new WhatsNewItem("Face tracking survives quick avatar switches",

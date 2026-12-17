@@ -83,6 +83,16 @@ These are load-bearing. Breaking one produces a symptom that looks like
    from anywhere else. And don't rely on `/avatar/change` alone: VRChat skips it now and then,
    which is what the 3 s check is for (FORK-NOTES.md, "Avatar changes").
    `tools/avatar-sync-check` checks it.
+14. **Every shape belongs to exactly one slot, and test mode owns a slot whole.** The eye slot
+   is the eye data plus shapes `EyeSquintRight` to `BrowOuterUpLeft`. The face slot is every
+   shape after that (`ReplyUpdatePacket.FIRST_FACE_SHAPE`; upstream overlapped them on
+   `BrowOuterUpLeft`). `NeutralOverride`, the Tracking Debug source column and
+   `SimulatedTrackers` all use the same split, so a change to one is a change to all. While
+   test mode owns a slot, `ApplyTrackingFrame` skips it. Only `TestMode.Tick` writes it, on the
+   send loop before the mutations. While test mode is on, Calibration learns from neither
+   slot, a slot left on "Your tracker" included. The tracking-active switches go through
+   `TestMode.TrackingActive`, so they are on for a slot test mode owns even with no module.
+   `tools/test-mode-check` checks it.
 
 ---
 
