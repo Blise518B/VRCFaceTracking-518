@@ -231,8 +231,8 @@ static class FrameChecks
 
         f[Ipc.Shape(UnifiedExpressions.BrowOuterUpLeft)] = 0.2f;
         float[]? eyeCopy = (float[])both!.Clone();
-        c.That(Ipc.Decode(f).TrackingChanged(ref eyeCopy, true, false) && Ipc.Decode(f).TrackingChanged(ref both, false, true),
-            "BrowOuterUpLeft, written by both slots, counts for either owner");
+        c.That(Ipc.Decode(f).TrackingChanged(ref eyeCopy, true, false) && !Ipc.Decode(f).TrackingChanged(ref both, false, true),
+            "BrowOuterUpLeft is the eye slot's: new data for the eye owner, not the face owner");
     }
 }
 

@@ -44,6 +44,14 @@ The two file names never change: the README's download button points at
   and never changes your saved calibration. While it runs, every other page shows a banner
   with a Stop button.
 
+### Fixed
+- **The left outer eyebrow no longer flickers with separate eye and face trackers.** A bug from
+  upstream: the face module's frame also covered the left outer brow, the last of the eye
+  tracker's shapes. So with one module for the eyes and another for the face (Dream Air eyes
+  and a Babble face, say), that one brow switched between the eye tracker's value and the face
+  module's, usually 0, many times a second. Every brow is the eye tracker's now. A module that
+  tracks both eyes and face behaves as before.
+
 ## [1.4.0] - 2026-11-27
 Based on upstream VRCFaceTracking 5.4.5. From this version on, the app tells you what changed
 after an update.

@@ -772,11 +772,25 @@ tracker × stick extreme, and the pipeline gating, offline (README there). Not c
 the real hardware side by side. The table's numbers are what the mapping code gives, not a
 recording.
 
-Upstream quirk found while doing this: the host's face-slot copy (`ReplyUpdatePacket`) starts
-at `BrowOuterUpLeft`, the last shape of the eye slot. So a face module overwrites the eye
-module's left outer brow on every frame. With separate eye and face modules (Dream Air eyes +
-Babble face), that brow can flicker between the two. Test mode treats that brow as the eye
-slot's. The host itself is unchanged.
+### The left outer brow
+
+`VRCFaceTracking.Core/Sandboxing/IPC/ReplyUpdatePacket.cs` (`FIRST_FACE_SHAPE`)
+
+Found while building test mode. Upstream's eye-slot copy (`UpdateGlobalEyeState`) runs
+`EyeSquintRight` to `BrowOuterUpLeft`, and its face-slot copy (`UpdateGlobalExpressionState`)
+started at `BrowOuterUpLeft`, not after it. So the face module overwrote the eye module's left
+outer brow on every frame. With separate eye and face modules (Dream Air eyes and a Babble
+face, say), that one brow flipped between the eye tracker's value and the face module's,
+usually 0. The other seven brow shapes were never affected.
+
+The face slot now starts at `BrowOuterUpLeft + 1`, in the copy and in `TrackingChanged` (the
+native face tracking stall gate, section 9). Every brow is the eye slot's, as
+`NeutralOverride` and the Tracking Debug source column already assumed. A module that owns
+both slots gets exactly what it did before. A face-only module no longer reaches that brow.
+Without an eye module, nobody writes it, so it stays at rest.
+
+`tools/test-mode-check` (Part 3) and `tools/native-ft-stall-check` (Part 2) both check the
+split.
 
 ---
 

@@ -29,6 +29,8 @@ It runs four parts and exits with 0 when every check passes:
 3. **Test mode between real module frames.** Frames go through `VrcftPacketDecoder` and
    `UnifiedLibManager.ApplyTrackingFrame`, with `TestMode.Tick` running on
    `UnifiedTracking.Data`:
+   - The host's own split: a face module's frame leaves the eye module's left outer brow
+     alone (FORK-NOTES section 12, "The left outer brow").
    - A slot test mode owns ignores module frames, and the head still follows the module.
    - "Your tracker" hands one slot back to the module.
    - Stop puts back the values the slots held when test mode took them.

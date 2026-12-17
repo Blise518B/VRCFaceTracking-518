@@ -67,8 +67,11 @@ public class ReplyUpdatePacket : IpcPacket
     private const int EYE_VALUES_COUNT = 8;
     private const int EYE_SHAPES_START = HEADER_FLOATS + (int)UnifiedExpressions.EyeSquintRight;
     private const int EYE_SHAPES_COUNT = UnifiedExpressions.BrowOuterUpLeft - UnifiedExpressions.EyeSquintRight + 1;
-    private const int FACE_SHAPES_START = HEADER_FLOATS + (int)UnifiedExpressions.BrowOuterUpLeft;
-    private const int FACE_SHAPES_COUNT = EXPRESSION_COUNT - (int)UnifiedExpressions.BrowOuterUpLeft;
+    // The face slot starts after the eye slot's last shape. Upstream started it at
+    // BrowOuterUpLeft itself, so a face module overwrote the eye module's left outer brow.
+    private const int FIRST_FACE_SHAPE = (int)UnifiedExpressions.BrowOuterUpLeft + 1;
+    private const int FACE_SHAPES_START = HEADER_FLOATS + FIRST_FACE_SHAPE;
+    private const int FACE_SHAPES_COUNT = EXPRESSION_COUNT - FIRST_FACE_SHAPE;
 
     /// <summary>
     /// Whether this frame changes a tracking value its module owns: the eye values when it holds
@@ -82,9 +85,8 @@ public class ReplyUpdatePacket : IpcPacket
     /// stalled tracker repeats its last values exactly. Hence the comparison is bit for bit (a
     /// NaN that stays NaN is no change), and the head pose doesn't count: it keeps moving with
     /// the headset while the face tracker in it has stopped. Each module is compared with its
-    /// own previous frame, not with the shared data, which two modules both write
-    /// (BrowOuterUpLeft is in both slots' ranges). IPC receive thread; allocation-free after
-    /// the first frame.
+    /// own previous frame, not with the shared data, which two modules both write. IPC
+    /// receive thread; allocation-free after the first frame.
     /// </remarks>
     public bool TrackingChanged(ref float[]? previous, bool eye, bool expression)
     {
@@ -246,8 +248,8 @@ public class ReplyUpdatePacket : IpcPacket
 
     public void UpdateGlobalExpressionState()
     {
-        // Copy face tracking
-        for ( int i = (int)UnifiedExpressions.BrowOuterUpLeft; i < _contiguousUnifiedData.Expression_Shapes.Length; i++ )
+        // Copy face tracking: every shape after the eye slot's (see FIRST_FACE_SHAPE)
+        for ( int i = FIRST_FACE_SHAPE; i < _contiguousUnifiedData.Expression_Shapes.Length; i++ )
         {
             if ( _contiguousUnifiedData.Expression_Shapes[i] != INVALID_FLOAT)
                 UnifiedTracking.Data.Shapes[i].Weight = _contiguousUnifiedData.Expression_Shapes[i];

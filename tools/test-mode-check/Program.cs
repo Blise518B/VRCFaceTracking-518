@@ -388,11 +388,11 @@ static class Ipc
             : throw new InvalidOperationException("The frame did not decode as a ReplyUpdatePacket");
     }
 
-    public static ModuleRuntimeInfo Module(string name) => new()
+    public static ModuleRuntimeInfo Module(string name, bool eye = true, bool expression = true) => new()
     {
         ModuleClassName = name,
         Status = ModuleState.Active,
-        ModuleInformation = new ModuleMetadataInternal { Name = name, UsingEye = true, UsingExpression = true },
+        ModuleInformation = new ModuleMetadataInternal { Name = name, UsingEye = eye, UsingExpression = expression },
     };
 }
 
@@ -409,8 +409,16 @@ static class PipelineChecks
         var changes = 0;
         TestMode.Changed += () => changes++;
 
-        // Off: the module drives everything
+        // The host's own slot split, test mode off: one eye module, one face module
         TestMode.Stop();
+        var eyeModule = Ipc.Module("EyeOnly", eye: true, expression: false);
+        var faceModule = Ipc.Module("FaceOnly", eye: false, expression: true);
+        UnifiedLibManager.ApplyTrackingFrame(eyeModule, Ipc.Decode(Ipc.Frame(openness: 0.5f, jaw: 0f, headYaw: 0f, browOuterLeft: 0.6f)));
+        UnifiedLibManager.ApplyTrackingFrame(faceModule, Ipc.Decode(Ipc.Frame(openness: 1f, jaw: 0.5f, headYaw: 0f, browOuterLeft: 0f)));
+        c.That(data.W(BrowOuterUpLeft) == 0.6f && data.W(JawOpen) == 0.5f && data.Eye.Left.Openness == 0.5f,
+            "host: a face module's frame leaves the eye module's left outer brow alone (0.6 stays)");
+
+        // Off: the module drives everything
         TestMode.EyeTracker = SimEyeTracker.QuestPro;
         TestMode.FaceTracker = SimFaceTracker.Babble;
         TestMode.Input = new TestModeInput { Preset = Sim.Preset("closed") };
@@ -450,7 +458,7 @@ static class PipelineChecks
         TestMode.Tick(data);
         c.That(data.W(JawOpen) == 0.8f, "a module frame drives the face again (jaw 0.8)");
         c.That(data.Eye.Left.Openness < 0.9f, "... while its eye data is still dropped");
-        c.That(data.W(BrowOuterUpLeft) != 0.7f, "the left outer brow (in both of the host's slot copies) stays the simulated eye tracker's");
+        c.That(data.W(BrowOuterUpLeft) != 0.7f, "the left outer brow stays the simulated eye tracker's");
 
         // Stop: the slots come back as they were when test mode took them
         changes = 0;

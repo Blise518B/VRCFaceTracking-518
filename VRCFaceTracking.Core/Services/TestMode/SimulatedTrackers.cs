@@ -177,9 +177,8 @@ public static class SimulatedTrackers
     }
 
     /// <summary>
-    /// The shapes each slot owns, as the host copies them (ReplyUpdatePacket). The host's face
-    /// copy also starts at BrowOuterUpLeft, an overlap from upstream; here that brow is the eye
-    /// slot's, where its eye module puts it.
+    /// The shapes each slot owns, as the host copies them (ReplyUpdatePacket): every brow is the
+    /// eye slot's, the face slot starts after BrowOuterUpLeft.
     /// </summary>
     public const int EyeSlotFirst = (int)EyeSquintRight, EyeSlotLast = (int)BrowOuterUpLeft, FaceSlotFirst = (int)BrowOuterUpLeft + 1;
 
