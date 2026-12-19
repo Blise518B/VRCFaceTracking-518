@@ -209,7 +209,8 @@
                     </labs:SettingsExpander.Items>
                 </labs:SettingsExpander>
 
-                <labs:SettingsCard Header="Reset to default"
+                <labs:SettingsCard x:Name="ResetToDefaultCard"
+                                   Header="Reset to default"
                                    Description="Back to how a fresh install starts: every setting at its default, your modules installed again fresh from the Module Registry, plus Virtual Desktop and Steam Link. Everything is backed up first, then the app restarts (518 fork feature)">
                     <labs:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE777;" Foreground="{StaticResource Cat518Red}" />

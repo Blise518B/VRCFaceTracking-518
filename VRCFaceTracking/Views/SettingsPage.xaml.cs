@@ -148,10 +148,10 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
         Loaded += OnPageLoaded;
         Loaded += (_, _) =>
         {
-            if (_revealUpdatesOnLoad)
+            if (_revealOnLoad != null)
             {
-                _revealUpdatesOnLoad = false;
-                RevealUpdates();
+                Reveal(_revealOnLoad);
+                _revealOnLoad = null;
             }
         };
 
@@ -299,23 +299,33 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
     private async void WhatsNewCard_OnClick(object sender, RoutedEventArgs e)
         => await WhatsNewDialog.ShowAllAsync(XamlRoot);
 
-    private bool _revealUpdatesOnLoad;
+    private string? _revealOnLoad;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
         // "Take me there" from What's new; done once the page has loaded
-        _revealUpdatesOnLoad = e.Parameter as string == WhatsNew.TargetUpdates;
+        _revealOnLoad = e.Parameter as string is WhatsNew.TargetUpdates or WhatsNew.TargetResetToDefault
+            ? (string)e.Parameter
+            : null;
     }
 
-    /// <summary>Opens the Updates card, scrolls to it and lights it up for a moment.</summary>
-    public void RevealUpdates()
+    /// <summary>
+    /// Scrolls to a What's new target's card (the Updates card, opened, or Reset to default)
+    /// and lights it up for a moment.
+    /// </summary>
+    public void Reveal(string target)
     {
-        UpdatesExpander.IsExpanded = true;
+        FrameworkElement card = target == WhatsNew.TargetResetToDefault ? ResetToDefaultCard : UpdatesExpander;
+        if (card == UpdatesExpander)
+        {
+            UpdatesExpander.IsExpanded = true;
+        }
+
         // Low priority: after the expand has been laid out, so the scroll lands on the real size
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
-            UpdatesExpander.StartBringIntoView(new BringIntoViewOptions
+            card.StartBringIntoView(new BringIntoViewOptions
             {
                 VerticalAlignmentRatio = 0.1,
                 AnimationDesired = true,
@@ -329,7 +339,7 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
                 AutoReverse = true,
                 RepeatBehavior = new RepeatBehavior(2),
             };
-            Storyboard.SetTarget(pulse, UpdatesExpander);
+            Storyboard.SetTarget(pulse, card);
             Storyboard.SetTargetProperty(pulse, "Opacity");
             var storyboard = new Storyboard();
             storyboard.Children.Add(pulse);

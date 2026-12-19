@@ -29,6 +29,9 @@ The two file names never change: the README's download button points at
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-19
+Based on upstream VRCFaceTracking 5.4.5.
+
 ### Added
 - **Reset to default.** A new button in Settings for when the app is in a state you can't get
   out of, like deleted or half-removed modules. It asks first and lists exactly what happens.

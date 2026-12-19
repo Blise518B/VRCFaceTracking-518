@@ -79,6 +79,7 @@ public static class WhatsNewDialog
         WhatsNew.TargetUpdates => true,
         WhatsNew.TargetDreamAirEyes => ShellPage.DreamAirEyesShown,
         WhatsNew.TargetTestMode => true,
+        WhatsNew.TargetResetToDefault => true,
         _ => false,
     };
 
@@ -230,12 +231,13 @@ public static class WhatsNewDialog
         switch (target)
         {
             case WhatsNew.TargetUpdates:
-                // Settings itself scrolls to the Updates card and lights it up (OnNavigatedTo).
+            case WhatsNew.TargetResetToDefault:
+                // Settings itself scrolls to the card and lights it up (OnNavigatedTo).
                 // Already there with the same parameter, the frame doesn't navigate again.
-                if (!navigation.NavigateTo(typeof(SettingsViewModel).FullName!, WhatsNew.TargetUpdates)
+                if (!navigation.NavigateTo(typeof(SettingsViewModel).FullName!, target)
                     && navigation.Frame?.Content is SettingsPage settings)
                 {
-                    settings.RevealUpdates();
+                    settings.Reveal(target);
                 }
 
                 break;

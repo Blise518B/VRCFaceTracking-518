@@ -35,10 +35,25 @@ public static class WhatsNew
     /// <summary>The Test Mode page.</summary>
     public const string TargetTestMode = "testmode";
 
-    public static readonly IReadOnlyList<string> Targets = new[] { TargetUpdates, TargetDreamAirEyes, TargetTestMode };
+    /// <summary>Settings, scrolled to the Reset to default card.</summary>
+    public const string TargetResetToDefault = "resettodefault";
+
+    public static readonly IReadOnlyList<string> Targets = new[] { TargetUpdates, TargetDreamAirEyes, TargetTestMode, TargetResetToDefault };
 
     public static readonly IReadOnlyList<WhatsNewRelease> Releases = new[]
     {
+        new WhatsNewRelease("1.6.0", new[]
+        {
+            new WhatsNewItem("Reset to default",
+                "Modules gone or stuck on \"Please Restart VRCFT\"? One button in Settings puts the " +
+                "app back to how a fresh install starts: default settings, your modules installed " +
+                "again fresh, plus Virtual Desktop and Steam Link. Your old setup is backed up first.",
+                TargetResetToDefault),
+            new WhatsNewItem("Virtual Desktop and Steam Link out of the box",
+                "A brand-new install now sets up both modules at its first start, and the Sources " +
+                "page starts the one your headset connects through. Nothing changes for an install " +
+                "you already have."),
+        }),
         new WhatsNewRelease("1.5.0", new[]
         {
             new WhatsNewItem("Test mode: try your avatar at your desk",

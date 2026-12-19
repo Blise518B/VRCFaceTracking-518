@@ -642,7 +642,8 @@ yet. After the update, the app itself says what changed, the way OscGoesPurrr do
 - **Once, at the first start after an update**, about 2 s after the window is up: a dialog with
   one page per version, newest first, Back / Next when an update skipped some. Each change is a
   title and a sentence or two; one that has a place in the app gets **Take me there**, which
-  closes the dialog and opens it (Settings scrolls to the Updates card, opens it and pulses it).
+  closes the dialog and opens it (Settings scrolls to the Updates card, opened, or the Reset to
+  default card, and pulses it).
 - **The rule** (`WhatsNew.OnLaunch`): the setting `WhatsNewSeenVersion` remembers the newest
   version whose notes this install has had. Only versions newer than that and not newer than
   this build are shown. No settings file at startup (`LocalSettingsService.HadSettingsFile`)
