@@ -26,6 +26,7 @@ public partial class MainViewModel : ObservableRecipient
     [ObservableProperty] private bool _oscWasDisabled;
 
     private DispatcherTimer msgCounterTimer;
+    private readonly IModuleDataService _moduleDataService;
 
     public MainViewModel(
         ILibManager libManager,
@@ -44,9 +45,8 @@ public partial class MainViewModel : ObservableRecipient
         OscSendService = oscSendService;
         
         // Modules
-        var installedNewModules = moduleDataService.GetInstalledModules();
-        var installedLegacyModules = moduleDataService.GetLegacyModules().Count();
-        NoModulesInstalled = !installedNewModules.Any() && installedLegacyModules == 0;
+        _moduleDataService = moduleDataService;
+        CheckModulesInstalled();
         
         // Message Timer - counting runs only while the Home page shows (Start/Stop)
         msgCounterTimer = new DispatcherTimer
@@ -77,6 +77,12 @@ public partial class MainViewModel : ObservableRecipient
         OscSendService.OnMessagesDispatched -= MessageDispatched;
         OscSendService.OnMessagesDispatched += MessageDispatched;
         msgCounterTimer.Start();
+
+        // Modules installed at startup (after a reset, or a new install's starter modules)
+        // arrive while Home is already showing
+        ModuleSetup.Changed -= OnModuleSetupChanged;
+        ModuleSetup.Changed += OnModuleSetupChanged;
+        CheckModulesInstalled();
     }
 
     /// <summary>Called by MainPage on Unloaded; see <see cref="Start"/>.</summary>
@@ -85,6 +91,22 @@ public partial class MainViewModel : ObservableRecipient
         OscRecvService.OnMessageReceived -= MessageReceived;
         OscSendService.OnMessagesDispatched -= MessageDispatched;
         msgCounterTimer.Stop();
+        ModuleSetup.Changed -= OnModuleSetupChanged;
+    }
+
+    private void CheckModulesInstalled()
+    {
+        var installedNewModules = _moduleDataService.GetInstalledModules();
+        var installedLegacyModules = _moduleDataService.GetLegacyModules().Count();
+        NoModulesInstalled = !installedNewModules.Any() && installedLegacyModules == 0;
+    }
+
+    private void OnModuleSetupChanged()
+    {
+        if (ModuleSetup.State is ModuleSetupState.Done or ModuleSetupState.Problem)
+        {
+            Services.DispatcherService.UiQueue?.TryEnqueue(CheckModulesInstalled);
+        }
     }
 
     private void MessageReceived(OscMessage msg) => _messagesRecvd++;

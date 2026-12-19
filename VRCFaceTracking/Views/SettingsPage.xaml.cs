@@ -57,6 +57,24 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
         await ModeSwitcher.SwitchToLiteAsync();
     }
 
+    /// <summary>Settings, "Reset to default": asks first, then restarts into the reset.</summary>
+    private async void ResetToDefault_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (!await ResetToDefaultDialog.ConfirmAsync(XamlRoot))
+        {
+            return;
+        }
+
+        ResetToDefaultButton.IsEnabled = false;
+        ResetToDefaultButton.Content = "Restarting...";
+        if (!await ResetRestarter.ResetAndRestartAsync())
+        {
+            ResetToDefaultButton.Content = "Reset...";
+            ResetToDefaultButton.IsEnabled = true;
+            await ResetToDefaultDialog.ShowFailedAsync(XamlRoot, ResetToDefault.IsRequested);
+        }
+    }
+
     public string LastCrashText =>
         ViewModel.CrashReports.LastCrashSummary ?? "Nothing recorded in this session.";
 
@@ -342,13 +360,11 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
         {
             // Enable cards
             allParamsRelevant.IsEnabled = true;
-            resetVRCFT.IsEnabled = true;
             resetAvatarConfig.IsEnabled = true;
             forceReInit.IsEnabled = true;
 
             // Enable toggles/buttons
             allParamsRelevantToggle.IsEnabled = true;
-            resetVRCFTButton.IsEnabled = true;
             resetVRCAvatarConf.IsEnabled = true;
             forceReInitButton.IsEnabled = true;
         }
@@ -356,22 +372,18 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
         {
             // Disable cards
             allParamsRelevant.IsEnabled = false;
-            resetVRCFT.IsEnabled = false;
             resetAvatarConfig.IsEnabled = false;
             forceReInit.IsEnabled = false;
 
             // Disable toggles/buttons and set them to off
             allParamsRelevantToggle.IsEnabled = false;
             allParamsRelevantToggle.IsOn = false;
-            resetVRCFTButton.IsEnabled = false;
             resetVRCAvatarConf.IsEnabled = false;
             forceReInitButton.IsEnabled = false;
         }
     }
 
     private void forceReInitButton_OnClick(object sender, RoutedEventArgs e) => RiskySettingsViewModel.ForceReInit();
-
-    private void resetVRCFTButton_OnClick(object sender, RoutedEventArgs e) => RiskySettingsViewModel.ResetVRCFT();
 
     private void resetVRCAvatarConf_OnClick(object sender, RoutedEventArgs e) => RiskySettingsViewModel.ResetAvatarOscManifests();
 }

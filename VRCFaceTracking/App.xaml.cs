@@ -84,18 +84,15 @@ public partial class App : Application
         // watchdog's automatic relaunch destroys the crash evidence within seconds.
         CrashReportService.EarlyStartup();
 
-        // Check for a "reset" file in the root of the app directory. If one is found, wipe all files from inside it
-        // and delete the file.
-        var resetFile = Path.Combine(VRCFaceTracking.Core.Utils.PersistentDataDirectory, "reset");
-        if (File.Exists(resetFile))
+        // Reset to default (518 fork, FORK-NOTES "Reset to default and starter modules"): the
+        // Settings button left a request and restarted us. Applied here, before any service has
+        // read a setting or loaded a module, once nothing else of ours holds a file. Upstream
+        // deleted every file in place, with no backup, and threw on the first one in use.
+        if (ResetToDefault.IsRequested)
         {
-            // Delete everything including files and folders in Utils.PersistentDataDirectory
-            foreach (var file in Directory.EnumerateFiles(VRCFaceTracking.Core.Utils.PersistentDataDirectory, "*", SearchOption.AllDirectories))
-            {
-                File.Delete(file);
-            }
+            StopEverythingElseForReset();
+            ResetToDefault.TryApply(DateTime.Now);
         }
-
 
         Host = Microsoft.Extensions.Hosting.Host.
         CreateDefaultBuilder().
@@ -385,6 +382,40 @@ public partial class App : Application
 
         // Once per start, after startup has settled; never installs by itself
         _ = updates.StartupCheckAsync();
+    }
+
+    /// <summary>
+    /// Before a reset: the copy that asked for it is finishing its clean shutdown, so give it a
+    /// few seconds, then stop whatever is left of ours (a watchdog first, so it can't relaunch
+    /// the app it watched). Nothing may hold a file in the data folder while it moves.
+    /// </summary>
+    private static void StopEverythingElseForReset()
+    {
+        static bool OthersRunning() =>
+            Process.GetProcessesByName("VRCFaceTracking").Any(p => p.Id != Environment.ProcessId);
+
+        try
+        {
+            for (var waited = 0; waited < 8000 && OthersRunning(); waited += 200)
+            {
+                Thread.Sleep(200);
+            }
+        }
+        catch (Exception)
+        {
+        }
+
+        foreach (var name in new[] { "VRCFaceTracking.Watchdog", "VRCFaceTracking", "VRCFaceTracking.Lite", "VRCFaceTracking.ModuleProcess" })
+        {
+            try
+            {
+                Core.Utils.KillAllProcessesOfName(name);
+            }
+            catch (Exception)
+            {
+                // A survivor shows up as "left in place" in the reset's result
+            }
+        }
     }
 
     /// <summary>

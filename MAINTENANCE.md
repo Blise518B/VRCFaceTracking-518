@@ -93,6 +93,13 @@ These are load-bearing. Breaking one produces a symptom that looks like
    slot, a slot left on "Your tracker" included. The tracking-active switches go through
    `TestMode.TrackingActive`, so they are on for a slot test mode owns even with no module.
    `tools/test-mode-check` checks it.
+15. **A reset applies before anything touches the data folder.** `ResetToDefault.TryApply`
+   runs in the `App` constructor, before the host is built: no service has read a setting,
+   loaded a module or opened a file in `%APPDATA%\VRCFaceTracking` yet. Anything new that reads
+   or writes there at startup goes after it. `LocalSettingsService.HadSettingsFile` must stay
+   the check made at construction, because a new install's starter modules depend on it.
+   Queued installs (`pending-modules.json`) run in `ActivationService.StartupAsync`, before
+   `_libManager.Initialize()`. `tools/reset-check` checks it.
 
 ---
 

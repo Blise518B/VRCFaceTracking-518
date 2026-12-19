@@ -32,6 +32,7 @@ An unofficial fork of [VRCFaceTracking](https://github.com/benaclejames/VRCFaceT
 - **Tracking Debug and VRChat Output pages.** Every expression live, before and after your mutations, and every OSC message actually sent to VRChat.
 - **VRChat native face tracking** (open beta): avatars uploaded with "Use All Tracking Keys" get the whole face in one message, with no synced parameters spent on it.
 - **Lite Console.** Switch the running session to a tiny console monitor and back. SteamVR can start it instead of the full app.
+- **Reset to default.** One button in Settings puts the app back to how a fresh install starts: default settings, fresh copies of your modules from the Module Registry, plus Virtual Desktop and Steam Link. Everything is backed up first.
 
 The full details, with the reasoning behind each, are in [FORK-NOTES.md](FORK-NOTES.md); what changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -39,7 +40,7 @@ The full details, with the reasoning behind each, are in [FORK-NOTES.md](FORK-NO
 
 1. Download `VRCFaceTracking-518-Windows.exe` with the button above and run it. It's one file: it unpacks the app to `%LOCALAPPDATA%\VRCFaceTracking-518` and starts it.
 2. Windows may say it protected your PC, because the build isn't code-signed: click **More info**, then **Run anyway**.
-3. Install the modules for your hardware from the **Module Registry** page, as in stock VRCFaceTracking, and turn on OSC in VRChat (Action Menu → Options → OSC → Enabled).
+3. On a brand-new install, the first start installs the **Virtual Desktop** and **Steam Link** modules from the Module Registry by itself, and the Sources page starts the one your headset connects through. For other hardware, install its module from the **Module Registry** page, as in stock VRCFaceTracking. Then turn on OSC in VRChat (Action Menu → Options → OSC → Enabled).
 
 Already using VRCFaceTracking? Your settings and modules live in `%APPDATA%\VRCFaceTracking`, not in the app folder, so this build picks them up as they are. It runs instead of a normal install, not alongside it at the same time: starting one closes the other.
 

@@ -29,6 +29,23 @@ The two file names never change: the README's download button points at
 
 ## [Unreleased]
 
+### Added
+- **Reset to default.** A new button in Settings for when the app is in a state you can't get
+  out of, like deleted or half-removed modules. It asks first and lists exactly what happens.
+  Every setting goes back to its default (sources, launch buttons, OSC ports, calibration,
+  curves and mutations). Your modules are removed and installed again fresh from the Module
+  Registry, including one stuck on "Please Restart VRCFT", and the Virtual Desktop and Steam
+  Link modules are added. Modules added from a file are not installed again. Everything is
+  moved to `%APPDATA%\VRCFaceTracking-reset-backups` first, so nothing is lost; the last three
+  resets are kept. Then the app restarts, and a banner says what came back and where the
+  backup is. This replaces upstream's hidden "Reset VRCFT" under Risky Settings, which deleted
+  everything with no backup.
+- **A new install comes with the Virtual Desktop and Steam Link modules.** The very first start
+  of a brand-new install (no settings yet, no module installed) installs both from the Module
+  Registry, and the Sources page starts the one your headset connects through. An update, or a
+  PC that already had VRCFaceTracking, gets nothing new. If the registry can't be reached, they
+  install at the next start.
+
 ## [1.5.0] - 2026-12-17
 Based on upstream VRCFaceTracking 5.4.5.
 

@@ -792,6 +792,65 @@ Without an eye module, nobody writes it, so it stays at rest.
 `tools/test-mode-check` (Part 3) and `tools/native-ft-stall-check` (Part 2) both check the
 split.
 
+## 13. Reset to default and starter modules
+
+`VRCFaceTracking.Core/Services/Reset/` (`ResetToDefault`, `ModuleSetup`),
+`VRCFaceTracking/Helpers/ResetRestarter.cs`, `VRCFaceTracking/Views/ResetToDefaultDialog.cs`
+
+**Why.** A friend's install got into a state they couldn't get out of after deleting modules.
+One way that happens: uninstalling only marks a module, and the files go at the next start. If
+a file is in use then, the deletion fails, and the Module Registry shows "Please Restart
+VRCFT", greyed out, for good. Upstream had a "Reset VRCFT" hidden behind Risky Settings'
+"Gremlin Mode". It deleted every file under `%APPDATA%\VRCFaceTracking` in place at the next
+start, with no backup and no restart, and threw on the first file in use. It's gone; this
+replaces it, and an old build's `reset` marker is still honoured.
+
+**The button** (Settings, "Reset to default") asks first. The dialog lists what goes back to
+default, which modules come back and which don't, and where the backup goes. Cancel is the
+default button. "Reset and restart" writes `reset-to-default.json` and hands over the way the
+Lite switch does: the watchdog first (or it relaunches us), a clean teardown, the run marker
+cleared, a new copy started, then exit.
+
+**The next start** applies it in the `App` constructor, before the host is built (MAINTENANCE
+invariant 15). It waits up to 8 s for the old copy to go, then stops any watchdog, app, Lite
+console or module process that is left. Then:
+
+- **Everything moves.** Every entry in `%APPDATA%\VRCFaceTracking` (settings, CustomLibs, the
+  launch mode, the small logs) is moved into `%APPDATA%\VRCFaceTracking-reset-backups\<date>`,
+  a rename on the same drive. An entry in use is copied as far as it can be read, and what
+  can't be deleted stays (`LeftBehind`). A module folder that stays loses its `module.json`,
+  so it doesn't count as installed. Installing again replaces it. The backup has a
+  `reset-to-default.txt` saying how to go back: close the app and copy it all back. Backups
+  beyond the newest three are deleted.
+- **Modules are queued, not copied back.** Every module whose `module.json` has a registry id
+  (any state, "Please Restart VRCFT" included), then the starter modules, go into
+  `pending-modules.json`. Modules added from a file (`IsLocal`), bare dlls in CustomLibs and
+  broken folders can't be downloaded again. The dialog and the banner name them.
+- **A reset that fails** (the backup folder can't be made) is dropped, not retried at every
+  start. The banner says why.
+
+**Starter modules.** Virtual Desktop (`91a90618-…`) and SteamLink VRCFT Module (`2a8c8080-…`),
+the two ways a Quest Pro reaches a PC. With source gating the Sources page starts only the one
+whose connection is live. They are queued after every reset, and on the first start of a
+brand-new install: no settings file when the app started (`LocalSettingsService.HadSettingsFile`,
+the same check What's new uses) and no module installed. A PC that had stock VRCFaceTracking,
+or any update, gets nothing new. A module uninstalled on purpose never comes back, because the
+queue is only written at those two moments.
+
+**Installing the queue.** `ModuleSetup.RunAsync` runs in `ActivationService.StartupAsync`,
+after the deletion requests and before the module update check and `_libManager.Initialize()`.
+It skips what is already installed and installs the rest with `ModuleInstaller.InstallRemoteModule`,
+counting the download as a click would. A module that fails stays queued for the next start,
+and so does all of it when the registry can't be reached (an empty list). A module the
+registry no longer has is dropped. The banner above every page (`ModuleSetupBanner`) shows it
+working, then what came back, with "Go to Sources" and, after a reset, "Open backup folder".
+Home's "no modules installed" warning updates when it finishes.
+
+`tools/reset-check` runs all of it on a scratch data folder: every kind of module, a dll in
+use, backup pruning, the old marker, a failed reset, the first-start rule, and the installer
+against a fake registry. `--online` also checks that both starter ids are in the registry.
+Not yet tried by clicking the button in the running app.
+
 ---
 
 ## Building

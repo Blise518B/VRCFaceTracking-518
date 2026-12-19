@@ -70,6 +70,66 @@ public sealed partial class ShellPage : Page
         }
     }
 
+    /// <summary>
+    /// The module setup banner: what <see cref="ModuleSetup"/> installs at startup, after a
+    /// reset to default or a new install's starter modules. Closable once it is done.
+    /// </summary>
+    private void UpdateModuleSetupBanner()
+    {
+        var state = ModuleSetup.State;
+        ModuleSetupBanner.IsOpen = state != ModuleSetupState.None;
+        if (state == ModuleSetupState.None)
+        {
+            return;
+        }
+
+        var working = state == ModuleSetupState.Working;
+        ModuleSetupBanner.Title = ModuleSetup.Title;
+        ModuleSetupBanner.Message = ModuleSetup.Message;
+        ModuleSetupBanner.Severity = state switch
+        {
+            ModuleSetupState.Working => InfoBarSeverity.Informational,
+            ModuleSetupState.Done => InfoBarSeverity.Success,
+            _ => InfoBarSeverity.Warning,
+        };
+        ModuleSetupBanner.IsClosable = !working;
+        ModuleSetupProgress.Visibility = working ? Visibility.Visible : Visibility.Collapsed;
+        ModuleSetupButtons.Visibility = working ? Visibility.Collapsed : Visibility.Visible;
+        OpenBackupButton.Visibility = string.IsNullOrEmpty(ModuleSetup.BackupPath) ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OnModuleSetupChanged()
+    {
+        if (DispatcherQueue.HasThreadAccess)
+        {
+            UpdateModuleSetupBanner();
+        }
+        else
+        {
+            DispatcherQueue.TryEnqueue(UpdateModuleSetupBanner);
+        }
+    }
+
+    private void ModuleSetupBanner_CloseButtonClick(InfoBar sender, object args) => ModuleSetup.Dismiss();
+
+    private void GoToSources_Click(object sender, RoutedEventArgs e) =>
+        ViewModel.NavigationService.NavigateTo(typeof(SourcesViewModel).FullName!);
+
+    private async void OpenBackup_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (ModuleSetup.BackupPath is { } path && Directory.Exists(path))
+            {
+                await Launcher.LaunchFolderPathAsync(path);
+            }
+        }
+        catch (Exception)
+        {
+            // Explorer refusing to open is not worth a crash
+        }
+    }
+
     private void OnTestModeChanged()
     {
         if (DispatcherQueue.HasThreadAccess)
@@ -101,6 +161,7 @@ public sealed partial class ShellPage : Page
 
         TestMode.Changed += OnTestModeChanged;
         ViewModel.NavigationService.Navigated += (_, _) => UpdateTestModeBanner();
+        ModuleSetup.Changed += OnModuleSetupChanged;
     }
 
     private void OnLoaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
@@ -115,6 +176,7 @@ public sealed partial class ShellPage : Page
 
         _ = WatchForDreamAirAsync();
         _ = ShowWhatsNewSoonAsync();
+        UpdateModuleSetupBanner();
     }
 
     /// <summary>

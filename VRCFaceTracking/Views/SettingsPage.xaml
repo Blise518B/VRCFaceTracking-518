@@ -209,6 +209,14 @@
                     </labs:SettingsExpander.Items>
                 </labs:SettingsExpander>
 
+                <labs:SettingsCard Header="Reset to default"
+                                   Description="Back to how a fresh install starts: every setting at its default, your modules installed again fresh from the Module Registry, plus Virtual Desktop and Steam Link. Everything is backed up first, then the app restarts (518 fork feature)">
+                    <labs:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE777;" Foreground="{StaticResource Cat518Red}" />
+                    </labs:SettingsCard.HeaderIcon>
+                    <Button x:Name="ResetToDefaultButton" Content="Reset..." Click="ResetToDefault_OnClick"/>
+                </labs:SettingsCard>
+
                 <labs:SettingsExpander x:Uid="RiskySettings">
                     <labs:SettingsExpander.HeaderIcon>
                         <FontIcon Glyph="&#xE7BA;" Foreground="{StaticResource Cat518Purple}" />
@@ -224,11 +232,6 @@
                             x:Name="forceReInit"
                             IsEnabled="False">
                             <Button x:Name="forceReInitButton" Click="forceReInitButton_OnClick" x:Uid="ReInitButton" />
-                        </labs:SettingsCard>
-                        <labs:SettingsCard x:Uid="ResetVRCFTButton"
-                            x:Name="resetVRCFT"
-                            IsEnabled="False">
-                            <Button x:Name="resetVRCFTButton" Click="resetVRCFTButton_OnClick" x:Uid="ResetButton" />
                         </labs:SettingsCard>
                         <labs:SettingsCard x:Uid="ResetAvatarConfButton"
                             x:Name="resetAvatarConfig"
